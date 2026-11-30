@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Páginas de más</title>
+<style>
+  @font-face {
+    font-family: "MiSans";
+    src: url("MiSansLatin-Normal.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "MiSans";
+    src: url("MiSansLatin-Medium.woff2") format("woff2");
+    font-weight: 500;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "MiSans";
+    src: url("MiSansLatin-Semibold.woff2") format("woff2");
+    font-weight: 600;
+    font-display: swap;
+  }
+  :root {
+    color-scheme: dark;
+    --bg: #000000;
+    --text: #e8f1ed;
+    --muted: #8fa399;
+    --card: #0a0f0d;
+    --line: #1c2b25;
+    --accent: #3dff8a;
+    --accent-soft: #10231a;
+    --term: #3dff8a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Trebuchet MS", "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 56px 20px;
+  }
+  main { width: 100%; max-width: 880px; }
+  h1 {
+    font-family: "MiSans", ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-size: clamp(1.8rem, 7vw, 2.5rem);
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.15;
+    color: var(--term);
+    text-shadow: 0 0 12px rgba(61, 255, 138, .35);
+    overflow-wrap: anywhere;
+  }
+  .prompt { opacity: .7; margin-right: .6ch; }
+  .cursor {
+    display: inline-block;
+    width: .6ch;
+    height: 1em;
+    margin-left: 2px;
+    vertical-align: -0.12em;
+    background: var(--term);
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .titlebar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 8px; }
+  .lang {
+    display: inline-flex;
+    align-self: center;
+    align-items: stretch;
+    height: 40px;
+    flex: none;
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+    transition: border-color .15s;
+  }
+  .lang:hover, .lang.open { border-color: var(--accent); }
+  .lang button {
+    height: 100%;
+    box-sizing: border-box;
+    font-family: "MiSans", "Trebuchet MS", "Segoe UI", Roboto, sans-serif;
+    font-weight: 500;
+    font-size: .95rem;
+    line-height: 1;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .lang-cur { padding: 8px 16px; color: var(--term); }
+  .lang-opt { padding: 8px 18px 8px 16px; color: var(--text); border-left: 2px solid var(--line) !important; }
+  .lang-cur:hover, .lang-opt:hover { background: var(--accent-soft); }
+  .lang-opt:hover { color: var(--term); }
+  .lang button:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .lang-more { display: grid; grid-template-columns: 0fr; min-width: 0; overflow: hidden; transition: grid-template-columns .25s ease; }
+  .lang.open .lang-more { grid-template-columns: 1fr; }
+  .lang-more > div { overflow: hidden; min-width: 0; visibility: hidden; transition: visibility 0s .25s; }
+  .lang.open .lang-more > div { visibility: visible; transition: visibility 0s; }
+  .toolbar { margin: 0 0 24px; }
+  .search {
+    display: inline-flex;
+    align-items: stretch;
+    max-width: 100%;
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+    transition: border-color .15s;
+  }
+  .search:hover, .search.open { border-color: var(--accent); }
+  .search-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    background: transparent;
+    border: 0;
+    color: var(--term);
+    font-family: "MiSans", "Trebuchet MS", "Segoe UI", Roboto, sans-serif;
+    font-weight: 500;
+    font-size: .95rem;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .search-toggle svg { width: 18px; height: 18px; flex: none; }
+  .search-toggle:hover { background: var(--accent-soft); }
+  .search-toggle:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .search-field { display: grid; grid-template-columns: 0fr; min-width: 0; transition: grid-template-columns .25s ease; }
+  .search.open .search-field { grid-template-columns: 1fr; }
+  .search-field > div { overflow: hidden; min-width: 0; visibility: hidden; transition: visibility 0s .25s; }
+  .search.open .search-field > div { visibility: visible; transition: visibility 0s; }
+  .search-field input {
+    width: min(280px, 55vw);
+    padding: 9px 16px;
+    background: transparent;
+    border: 0;
+    border-left: 2px solid var(--line);
+    outline: 0;
+    color: var(--text);
+    font-family: "MiSans", "Trebuchet MS", "Segoe UI", Roboto, sans-serif;
+    font-weight: 400;
+    font-size: 1rem;
+  }
+  .search-field input::placeholder { color: var(--muted); }
+  .empty {
+    margin: 0;
+    color: var(--muted);
+    font-family: "MiSans", "Trebuchet MS", "Segoe UI", Roboto, sans-serif;
+    font-weight: 500;
+  }
+  .lang-opt .code { display: none; }
+  @media (max-width: 480px) {
+    .lang-opt .full { display: none; }
+    .lang-opt .code { display: inline; }
+    .lang-opt, .lang-cur { padding: 8px 12px; }
+  }
+  .layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 32px; align-items: start; }
+  .list { display: grid; gap: 36px; min-width: 0; }
+  .cats-nav { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; padding: 2px; }
+  ul.cats { gap: 6px; }
+  .cat-btn {
+    width: 100%;
+    text-align: left;
+    padding: 10px 14px;
+    background: transparent;
+    color: var(--muted);
+    border: 2px solid transparent;
+    border-radius: 12px;
+    font-family: "MiSans", "Trebuchet MS", "Segoe UI", Roboto, sans-serif;
+    font-weight: 500;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: color .15s, border-color .15s, background-color .15s;
+  }
+  .cat-btn:hover { color: var(--text); border-color: var(--line); }
+  .cat-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cat-btn[aria-pressed="true"] {
+    color: var(--term);
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    text-shadow: 0 0 12px rgba(61, 255, 138, .35);
+  }
+  @media (max-width: 639px) {
+    .layout { grid-template-columns: 1fr; gap: 24px; }
+    .cats-nav { position: static; max-height: none; overflow: visible; }
+    ul.cats { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cat-btn { width: auto; border-color: var(--line); padding: 8px 14px; }
+  }
+  h2.cat {
+    font-family: "MiSans", ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-weight: 600;
+    font-size: clamp(1.25rem, 5vw, 1.5rem);
+    line-height: 1.2;
+    margin: 0 0 14px;
+    color: var(--term);
+    text-shadow: 0 0 12px rgba(61, 255, 138, .35);
+  }
+  p.sub {
+    margin: 0 0 32px;
+    color: var(--muted);
+    font-family: "MiSans", "Trebuchet MS", "Segoe UI", Roboto, sans-serif;
+    font-weight: 500;
+  }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; align-items: start; }
+
+  /* La capsula: link + boton arriba, descripcion que se expande abajo */
+  .card {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    transition: border-color .15s;
+  }
+  .card:hover, .card:focus-within { border-color: var(--accent); }
+  .row { display: flex; align-items: stretch; }
+  a.link {
+    flex: 1;
+    display: block;
+    padding: 16px 20px;
+    color: var(--text);
+    text-decoration: none;
+    font-family: "MiSans", "Trebuchet MS", "Segoe UI", Roboto, sans-serif;
+    font-weight: 500;
+    border-radius: 12px 0 0 12px;
+  }
+  a.link:focus-visible, button.toggle:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  button.toggle {
+    flex: none;
+    width: 56px;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    color: var(--accent);
+    border: 0;
+    border-left: 2px solid var(--line);
+    border-radius: 0 12px 12px 0;
+    cursor: pointer;
+  }
+  button.toggle:hover { background: var(--accent-soft); }
+  button.toggle svg { width: 20px; height: 20px; transition: transform .25s; }
+  button.toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+  .panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .25s ease;
+  }
+  .panel.open { grid-template-rows: 1fr; }
+  .panel > div { overflow: hidden; }
+  .panel p {
+    margin: 0;
+    font-family: "MiSans", "Trebuchet MS", "Segoe UI", Roboto, sans-serif;
+    font-weight: 400;
+    padding: 12px 20px 16px;
+    border-top: 2px solid var(--line);
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, button.toggle svg, .panel { transition: none; }
+    .cursor { animation: none; }
+    .cat-btn, .lang, .lang-more, .lang-more > div, .search, .search-field, .search-field > div { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="titlebar">
+    <h1 aria-label="Páginas de más" data-en-aria="Extra Pages" data-fr-aria="Pages en plus" data-pt-aria="Páginas extras"><span id="typed" aria-hidden="true" data-es="Páginas de más" data-en="Extra Pages" data-fr="Pages en plus" data-pt="Páginas extras">Páginas de más</span><span class="cursor" aria-hidden="true"></span></h1>
+    <div class="lang" id="lang">
+      <button class="lang-cur" id="lang-cur" type="button" aria-expanded="false" aria-controls="lang-more" aria-label="Cambiar idioma"><span id="lang-code">ES</span></button>
+      <div class="lang-more" id="lang-more"><div><button class="lang-opt" type="button" data-lang="es" lang="es" aria-label="Español" hidden><span class="full">Español</span><span class="code">ES</span></button><button class="lang-opt" type="button" data-lang="en" lang="en" aria-label="English"><span class="full">English</span><span class="code">EN</span></button><button class="lang-opt" type="button" data-lang="fr" lang="fr" aria-label="Français"><span class="full">Français</span><span class="code">FR</span></button><button class="lang-opt" type="button" data-lang="pt" lang="pt" aria-label="Português"><span class="full">Português</span><span class="code">PT</span></button></div></div>
+    </div>
+  </div>
+  <p class="sub" data-en="Check out all these useful links" data-fr="Découvre tous ces liens utiles" data-pt="Confira todos esses links úteis">Chécate todos estos enlaces útiles</p>
+  <div class="toolbar">
+    <div class="search" id="search">
+      <button class="search-toggle" id="search-toggle" type="button" aria-expanded="false" aria-controls="search-field">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <span data-en="Search" data-fr="Rechercher" data-pt="Buscar">Buscar</span>
+      </button>
+      <div class="search-field" id="search-field"><div><input id="search-input" type="text" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Buscar enlaces" aria-label="Buscar enlaces" data-en-ph="Search links" data-fr-ph="Rechercher des liens" data-pt-ph="Buscar links" data-en-aria="Search links" data-fr-aria="Rechercher des liens" data-pt-aria="Buscar links"></div></div>
+    </div>
+  </div>
+    <div class="layout">
+    <nav class="cats-nav" aria-label="Categorías" data-en-aria="Categories" data-fr-aria="Catégories" data-pt-aria="Categorias">
+    <ul class="cats">
+      <li><button class="cat-btn" type="button" data-cat="todos" aria-pressed="true" data-en="All" data-fr="Tous" data-pt="Todos">Todos</button></li>
+      <li><button class="cat-btn" type="button" data-cat="Ingresos extra" aria-pressed="false" data-en="Side hustles" data-fr="Revenus complémentaires" data-pt="Renda extra">Ingresos extra</button></li>
+      <li><button class="cat-btn" type="button" data-cat="Empleo remoto" aria-pressed="false" data-en="Remote jobs" data-fr="Emploi à distance" data-pt="Trabalho remoto">Empleo remoto</button></li>
+      <li><button class="cat-btn" type="button" data-cat="Compras" aria-pressed="false" data-en="Shopping" data-fr="Shopping" data-pt="Compras">Compras</button></li>
+      <li><button class="cat-btn" type="button" data-cat="Entretenimiento" aria-pressed="false" data-en="Entertainment" data-fr="Divertissement" data-pt="Entretenimento">Entretenimiento</button></li>
+      <li><button class="cat-btn" type="button" data-cat="Redes sociales" aria-pressed="false" data-en="Social media" data-fr="Réseaux sociaux" data-pt="Redes sociais">Redes sociales</button></li>
+      <li><button class="cat-btn" type="button" data-cat="Diseño" aria-pressed="false" data-en="Design" data-fr="Design" data-pt="Design">Diseño</button></li>
+      <li><button class="cat-btn" type="button" data-cat="Herramientas" aria-pressed="false" data-en="Tools" data-fr="Outils" data-pt="Ferramentas">Herramientas</button></li>
+      <li><button class="cat-btn" type="button" data-cat="Libros" aria-pressed="false" data-en="Books" data-fr="Livres" data-pt="Livros">Libros</button></li>
+      <li><button class="cat-btn" type="button" data-cat="IA" aria-pressed="false" data-en="AI" data-fr="IA" data-pt="IA">IA</button></li>
+      <li><button class="cat-btn" type="button" data-cat="Música" aria-pressed="false" data-en="Music" data-fr="Musique" data-pt="Música">Música</button></li>
+      <li><button class="cat-btn" type="button" data-cat="Viajes" aria-pressed="false" data-en="Travel" data-fr="Voyage" data-pt="Viagens">Viajes</button></li>
+      <li><button class="cat-btn" type="button" data-cat="Salud" aria-pressed="false" data-en="Health" data-fr="Santé" data-pt="Saúde">Salud</button></li>
+      <li><button class="cat-btn" type="button" data-cat="Comida" aria-pressed="false" data-en="Food" data-fr="Alimentation" data-pt="Comida">Comida</button></li>
+      <li><button class="cat-btn" type="button" data-cat="Educación" aria-pressed="false" data-en="Education" data-fr="Éducation" data-pt="Educação">Educación</button></li>
+      <li><button class="cat-btn" type="button" data-cat="Ejercicio" aria-pressed="false" data-en="Fitness" data-fr="Sport" data-pt="Exercícios">Ejercicio</button></li>
+      <li><button class="cat-btn" type="button" data-cat="Juegos" aria-pressed="false" data-en="Games" data-fr="Jeux" data-pt="Jogos">Juegos</button></li>
+      <li><button class="cat-btn" type="button" data-cat="Diversión" aria-pressed="false" data-en="Fun" data-fr="Amusement" data-pt="Diversão">Diversión</button></li>
+      <li><button class="cat-btn" type="button" data-cat="Arte" aria-pressed="false" data-en="Art" data-fr="Art" data-pt="Arte">Arte</button></li>
+      <li><button class="cat-btn" type="button" data-cat="Espacio" aria-pressed="false" data-en="Space" data-fr="Espace" data-pt="Espaço">Espacio</button></li>
+      <li><button class="cat-btn" type="button" data-cat="Nostalgia" aria-pressed="false" data-en="Nostalgia" data-fr="Nostalgie" data-pt="Nostalgia">Nostalgia</button></li>
+      <li><button class="cat-btn" type="button" data-cat="Aviación" aria-pressed="false" data-en="Aviation" data-fr="Aviation" data-pt="Aviação">Aviación</button></li>
+      <li><button class="cat-btn" type="button" data-cat="Programación" aria-pressed="false" data-en="Coding" data-fr="Programmation" data-pt="Programação">Programación</button></li>
+      <li><button class="cat-btn" type="button" data-cat="Finanzas" aria-pressed="false" data-en="Finance" data-fr="Finance" data-pt="Finanças">Finanzas</button></li>
+    </ul>
+    </nav>
+    <div class="list" id="lista">
+<!-- Cambia el texto, el href y la descripcion (el <p> dentro de .panel) de cada enlace -->
+    <section class="group" data-cat="Ingresos extra">
+      <h2 class="cat" data-en="Side hustles" data-fr="Revenus complémentaires" data-pt="Renda extra">Ingresos extra</h2>
+      <ul>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.joinstudyscout.com/" target="_blank" rel="noopener">JoinSideQuest</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p1" aria-label="Ver descripción de JoinSideQuest" data-en-aria="Show description of JoinSideQuest" data-fr-aria="Voir la description de JoinSideQuest" data-pt-aria="Ver descrição de JoinSideQuest">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p1"><div><p data-en="High paying online focus groups" data-fr="Groupes de discussion en ligne bien rémunérés" data-pt="Grupos de foco online bem pagos">Grupos de enfoque en línea bien pagados</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.printful.com/" target="_blank" rel="noopener">Printful</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p2" aria-label="Ver descripción de Printful" data-en-aria="Show description of Printful" data-fr-aria="Voir la description de Printful" data-pt-aria="Ver descrição de Printful">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p2"><div><p data-en="No-cost apparel dropshipping side hustle" data-fr="Dropshipping de vêtements sans coût initial, pour des revenus complémentaires" data-pt="Dropshipping de roupas sem custo inicial, para renda extra">Dropshipping de ropa sin costo inicial, para ingresos extra</p></div></div>
+        </li>
+      </ul>
+    </section>
+    <section class="group" data-cat="Empleo remoto">
+      <h2 class="cat" data-en="Remote jobs" data-fr="Emploi à distance" data-pt="Trabalho remoto">Empleo remoto</h2>
+      <ul>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.rareroles.com/" target="_blank" rel="noopener">Rare Roles</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p3" aria-label="Ver descripción de Rare Roles" data-en-aria="Show description of Rare Roles" data-fr-aria="Voir la description de Rare Roles" data-pt-aria="Ver descrição de Rare Roles">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p3"><div><p data-en="Great remote job board" data-fr="Excellent site d&#x27;offres d&#x27;emploi à distance" data-pt="Excelente site de vagas remotas">Excelente bolsa de empleo remoto</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://remoteok.com/" target="_blank" rel="noopener">Remote OK</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p4" aria-label="Ver descripción de Remote OK" data-en-aria="Show description of Remote OK" data-fr-aria="Voir la description de Remote OK" data-pt-aria="Ver descrição de Remote OK">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p4"><div><p data-en="Remote job board" data-fr="Site d&#x27;offres d&#x27;emploi à distance" data-pt="Site de vagas remotas">Bolsa de empleo remoto</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="http://weworkremotely.com/" target="_blank" rel="noopener">We Work Remotely</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p5" aria-label="Ver descripción de We Work Remotely" data-en-aria="Show description of We Work Remotely" data-fr-aria="Voir la description de We Work Remotely" data-pt-aria="Ver descrição de We Work Remotely">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p5"><div><p data-en="Remote and hybrid job board" data-fr="Site d&#x27;offres d&#x27;emploi à distance et hybrides" data-pt="Site de vagas remotas e híbridas">Bolsa de empleo remoto e híbrido</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://jobspresso.co/" target="_blank" rel="noopener">Jobspresso</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p6" aria-label="Ver descripción de Jobspresso" data-en-aria="Show description of Jobspresso" data-fr-aria="Voir la description de Jobspresso" data-pt-aria="Ver descrição de Jobspresso">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p6"><div><p data-en="Remote and hybrid job board" data-fr="Site d&#x27;offres d&#x27;emploi à distance et hybrides" data-pt="Site de vagas remotas e híbridas">Bolsa de empleo remoto e híbrido</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.flexjobs.com/" target="_blank" rel="noopener">FlexJobs</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p7" aria-label="Ver descripción de FlexJobs" data-en-aria="Show description of FlexJobs" data-fr-aria="Voir la description de FlexJobs" data-pt-aria="Ver descrição de FlexJobs">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p7"><div><p data-en="Remote and hybrid job board" data-fr="Site d&#x27;offres d&#x27;emploi à distance et hybrides" data-pt="Site de vagas remotas e híbridas">Bolsa de empleo remoto e híbrido</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://remotescout24.com/en" target="_blank" rel="noopener">RemoteScout24</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p8" aria-label="Ver descripción de RemoteScout24" data-en-aria="Show description of RemoteScout24" data-fr-aria="Voir la description de RemoteScout24" data-pt-aria="Ver descrição de RemoteScout24">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p8"><div><p data-en="Remote and hybrid job board" data-fr="Site d&#x27;offres d&#x27;emploi à distance et hybrides" data-pt="Site de vagas remotas e híbridas">Bolsa de empleo remoto e híbrido</p></div></div>
+        </li>
+      </ul>
+    </section>
+    <section class="group" data-cat="Compras">
+      <h2 class="cat" data-en="Shopping" data-fr="Shopping" data-pt="Compras">Compras</h2>
+      <ul>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.rakuten.com/r/MAXCAS39?eeid=28187" target="_blank" rel="noopener">Rakuten</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p9" aria-label="Ver descripción de Rakuten" data-en-aria="Show description of Rakuten" data-fr-aria="Voir la description de Rakuten" data-pt-aria="Ver descrição de Rakuten">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p9"><div><p data-en="Free cashback on your online shopping" data-fr="Cashback gratuit sur tes achats en ligne" data-pt="Cashback grátis nas suas compras online">Cashback gratis en tus compras en línea</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.amazon.com/stylesnap" target="_blank" rel="noopener">Amazon Style Snap</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p10" aria-label="Ver descripción de Amazon Style Snap" data-en-aria="Show description of Amazon Style Snap" data-fr-aria="Voir la description de Amazon Style Snap" data-pt-aria="Ver descrição de Amazon Style Snap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p10"><div><p data-en="Photo-based product match" data-fr="Trouve des produits à partir d&#x27;une photo" data-pt="Encontre produtos a partir de uma foto">Encuentra productos a partir de una foto</p></div></div>
+        </li>
+      </ul>
+    </section>
+    <section class="group" data-cat="Entretenimiento">
+      <h2 class="cat" data-en="Entertainment" data-fr="Divertissement" data-pt="Entretenimento">Entretenimiento</h2>
+      <ul>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://agoodmovietowatch.com/" target="_blank" rel="noopener">A Good Movie</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p11" aria-label="Ver descripción de A Good Movie" data-en-aria="Show description of A Good Movie" data-fr-aria="Voir la description de A Good Movie" data-pt-aria="Ver descrição de A Good Movie">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p11"><div><p data-en="Curated movie picks" data-fr="Sélection de films soigneusement choisis" data-pt="Seleção curada de filmes">Selección curada de películas</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://reelgood.com/roulette/netflix" target="_blank" rel="noopener">ReelGood Roulette</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p12" aria-label="Ver descripción de ReelGood Roulette" data-en-aria="Show description of ReelGood Roulette" data-fr-aria="Voir la description de ReelGood Roulette" data-pt-aria="Ver descrição de ReelGood Roulette">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p12"><div><p data-en="Random title picker" data-fr="Sélecteur aléatoire de titres" data-pt="Seletor aleatório de títulos">Selector aleatorio de títulos</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.justwatch.com/" target="_blank" rel="noopener">Just Watch</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p13" aria-label="Ver descripción de Just Watch" data-en-aria="Show description of Just Watch" data-fr-aria="Voir la description de Just Watch" data-pt-aria="Ver descrição de Just Watch">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p13"><div><p data-en="Streaming availability search" data-fr="Moteur de recherche de disponibilité en streaming" data-pt="Buscador de disponibilidade em streaming">Buscador de disponibilidad en streaming</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://movielens.org/" target="_blank" rel="noopener">Movielens</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p14" aria-label="Ver descripción de Movielens" data-en-aria="Show description of Movielens" data-fr-aria="Voir la description de Movielens" data-pt-aria="Ver descrição de Movielens">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p14"><div><p data-en="Get movie recommendations based on ratings" data-fr="Recommandations de films selon tes notes" data-pt="Recomendações de filmes com base nas suas avaliações">Recomendaciones de películas según tus calificaciones</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://imgur.com/" target="_blank" rel="noopener">Imgur</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p15" aria-label="Ver descripción de Imgur" data-en-aria="Show description of Imgur" data-fr-aria="Voir la description de Imgur" data-pt-aria="Ver descrição de Imgur">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p15"><div><p data-en="View viral images, memes, and GIFs" data-fr="Images virales, mèmes et GIF" data-pt="Imagens virais, memes e GIFs">Imágenes virales, memes y GIFs</p></div></div>
+        </li>
+      </ul>
+    </section>
+    <section class="group" data-cat="Redes sociales">
+      <h2 class="cat" data-en="Social media" data-fr="Réseaux sociaux" data-pt="Redes sociais">Redes sociales</h2>
+      <ul>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p101" aria-label="Ver descripción de Instagram" data-en-aria="Show description of Instagram" data-fr-aria="Voir la description de Instagram" data-pt-aria="Ver descrição de Instagram">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p101"><div><p data-en="Share photos, reels and stories" data-fr="Partage des photos, des reels et des stories" data-pt="Compartilhe fotos, reels e stories">Comparte fotos, reels e historias</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.tiktok.com/" target="_blank" rel="noopener">TikTok</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p102" aria-label="Ver descripción de TikTok" data-en-aria="Show description of TikTok" data-fr-aria="Voir la description de TikTok" data-pt-aria="Ver descrição de TikTok">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p102"><div><p data-en="Short videos and trends" data-fr="Vidéos courtes et tendances" data-pt="Vídeos curtos e tendências">Videos cortos y tendencias</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://x.com/" target="_blank" rel="noopener">X</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p103" aria-label="Ver descripción de X" data-en-aria="Show description of X" data-fr-aria="Voir la description de X" data-pt-aria="Ver descrição de X">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p103"><div><p data-en="News and conversations in real time" data-fr="Actualités et conversations en temps réel" data-pt="Notícias e conversas em tempo real">Noticias y conversaciones en tiempo real</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.facebook.com/" target="_blank" rel="noopener">Facebook</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p104" aria-label="Ver descripción de Facebook" data-en-aria="Show description of Facebook" data-fr-aria="Voir la description de Facebook" data-pt-aria="Ver descrição de Facebook">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p104"><div><p data-en="Connect with friends, family and groups" data-fr="Reste en contact avec tes amis, ta famille et des groupes" data-pt="Conecte-se com amigos, família e grupos">Conecta con amigos, familia y grupos</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p105" aria-label="Ver descripción de YouTube" data-en-aria="Show description of YouTube" data-fr-aria="Voir la description de YouTube" data-pt-aria="Ver descrição de YouTube">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p105"><div><p data-en="Videos on every topic" data-fr="Des vidéos en tout genre" data-pt="Vídeos de todo tipo">Videos de todo tipo</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.whatsapp.com/" target="_blank" rel="noopener">WhatsApp</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p106" aria-label="Ver descripción de WhatsApp" data-en-aria="Show description of WhatsApp" data-fr-aria="Voir la description de WhatsApp" data-pt-aria="Ver descrição de WhatsApp">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p106"><div><p data-en="Free messages and calls" data-fr="Messages et appels gratuits" data-pt="Mensagens e chamadas grátis">Mensajes y llamadas gratis</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://telegram.org/" target="_blank" rel="noopener">Telegram</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p107" aria-label="Ver descripción de Telegram" data-en-aria="Show description of Telegram" data-fr-aria="Voir la description de Telegram" data-pt-aria="Ver descrição de Telegram">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p107"><div><p data-en="Fast messaging with channels and groups" data-fr="Messagerie rapide avec canaux et groupes" data-pt="Mensagens rápidas com canais e grupos">Mensajería rápida con canales y grupos</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.reddit.com/" target="_blank" rel="noopener">Reddit</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p108" aria-label="Ver descripción de Reddit" data-en-aria="Show description of Reddit" data-fr-aria="Voir la description de Reddit" data-pt-aria="Ver descrição de Reddit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p108"><div><p data-en="Communities on any topic" data-fr="Des communautés sur tous les sujets" data-pt="Comunidades sobre qualquer assunto">Comunidades sobre cualquier tema</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.pinterest.com/" target="_blank" rel="noopener">Pinterest</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p109" aria-label="Ver descripción de Pinterest" data-en-aria="Show description of Pinterest" data-fr-aria="Voir la description de Pinterest" data-pt-aria="Ver descrição de Pinterest">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p109"><div><p data-en="Visual ideas and inspiration" data-fr="Idées et inspiration visuelle" data-pt="Ideias e inspiração visual">Ideas e inspiración visual</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p110" aria-label="Ver descripción de LinkedIn" data-en-aria="Show description of LinkedIn" data-fr-aria="Voir la description de LinkedIn" data-pt-aria="Ver descrição de LinkedIn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p110"><div><p data-en="Professional and job network" data-fr="Réseau professionnel et emploi" data-pt="Rede profissional e de empregos">Red profesional y de empleo</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.snapchat.com/" target="_blank" rel="noopener">Snapchat</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p111" aria-label="Ver descripción de Snapchat" data-en-aria="Show description of Snapchat" data-fr-aria="Voir la description de Snapchat" data-pt-aria="Ver descrição de Snapchat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p111"><div><p data-en="Disappearing messages and photos" data-fr="Messages et photos éphémères" data-pt="Mensagens e fotos que desaparecem">Mensajes y fotos que desaparecen</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://discord.com/" target="_blank" rel="noopener">Discord</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p112" aria-label="Ver descripción de Discord" data-en-aria="Show description of Discord" data-fr-aria="Voir la description de Discord" data-pt-aria="Ver descrição de Discord">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p112"><div><p data-en="Voice and text chat for communities" data-fr="Chat vocal et textuel pour les communautés" data-pt="Chat de voz e texto para comunidades">Chat de voz y texto para comunidades</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.twitch.tv/" target="_blank" rel="noopener">Twitch</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p113" aria-label="Ver descripción de Twitch" data-en-aria="Show description of Twitch" data-fr-aria="Voir la description de Twitch" data-pt-aria="Ver descrição de Twitch">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p113"><div><p data-en="Live game streaming" data-fr="Streaming de jeux vidéo en direct" data-pt="Transmissões de videogames ao vivo">Transmisiones de videojuegos en vivo</p></div></div>
+        </li>
+      </ul>
+    </section>
+    <section class="group" data-cat="Diseño">
+      <h2 class="cat" data-en="Design" data-fr="Design" data-pt="Design">Diseño</h2>
+      <ul>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.myfonts.com/WhatTheFont/" target="_blank" rel="noopener">WhatTheFont</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p16" aria-label="Ver descripción de WhatTheFont" data-en-aria="Show description of WhatTheFont" data-fr-aria="Voir la description de WhatTheFont" data-pt-aria="Ver descrição de WhatTheFont">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p16"><div><p data-en="Font identifier" data-fr="Identificateur de polices" data-pt="Identificador de fontes">Identificador de fuentes</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://my-garden.gardena.com/int" target="_blank" rel="noopener">Gardena My Garden</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p17" aria-label="Ver descripción de Gardena My Garden" data-en-aria="Show description of Gardena My Garden" data-fr-aria="Voir la description de Gardena My Garden" data-pt-aria="Ver descrição de Gardena My Garden">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p17"><div><p data-en="Garden planner" data-fr="Planificateur de jardin" data-pt="Planejador de jardins">Planificador de jardines</p></div></div>
+        </li>
+      </ul>
+    </section>
+    <section class="group" data-cat="Herramientas">
+      <h2 class="cat" data-en="Tools" data-fr="Outils" data-pt="Ferramentas">Herramientas</h2>
+      <ul>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.housecreep.com/" target="_blank" rel="noopener">House Creep</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p18" aria-label="Ver descripción de House Creep" data-en-aria="Show description of House Creep" data-fr-aria="Voir la description de House Creep" data-pt-aria="Ver descrição de House Creep">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p18"><div><p data-en="Address crime history" data-fr="Historique des délits par adresse" data-pt="Histórico de crimes por endereço">Historial de delitos por dirección</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://temp-mail.org/en/" target="_blank" rel="noopener">TempMail</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p19" aria-label="Ver descripción de TempMail" data-en-aria="Show description of TempMail" data-fr-aria="Voir la description de TempMail" data-pt-aria="Ver descrição de TempMail">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p19"><div><p data-en="Disposable email address" data-fr="Adresse e-mail jetable" data-pt="E-mail descartável">Correo electrónico desechable</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.wifimap.io/" target="_blank" rel="noopener">WiFi Map</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p20" aria-label="Ver descripción de WiFi Map" data-en-aria="Show description of WiFi Map" data-fr-aria="Voir la description de WiFi Map" data-pt-aria="Ver descrição de WiFi Map">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p20"><div><p data-en="Offline hotspot map" data-fr="Carte des points Wi-Fi hors ligne" data-pt="Mapa de pontos de Wi-Fi offline">Mapa de puntos Wi-Fi sin conexión</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://wifispc.com" target="_blank" rel="noopener">WiFi spc</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p21" aria-label="Ver descripción de WiFi spc" data-en-aria="Show description of WiFi spc" data-fr-aria="Voir la description de WiFi spc" data-pt-aria="Ver descrição de WiFi spc">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p21"><div><p data-en="Venue Wi-Fi passwords" data-fr="Mots de passe Wi-Fi des établissements" data-pt="Senhas de Wi-Fi de estabelecimentos">Contraseñas de Wi-Fi de locales</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://cityprotect.com" target="_blank" rel="noopener">City Protect</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p22" aria-label="Ver descripción de City Protect" data-en-aria="Show description of City Protect" data-fr-aria="Voir la description de City Protect" data-pt-aria="Ver descrição de City Protect">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p22"><div><p data-en="Police incident map" data-fr="Carte des incidents signalés à la police" data-pt="Mapa de ocorrências policiais">Mapa de incidentes policiales</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.omnicalculator.com/" target="_blank" rel="noopener">Omni Calculator</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p23" aria-label="Ver descripción de Omni Calculator" data-en-aria="Show description of Omni Calculator" data-fr-aria="Voir la description de Omni Calculator" data-pt-aria="Ver descrição de Omni Calculator">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p23"><div><p data-en="Specialty calculators" data-fr="Calculatrices spécialisées" data-pt="Calculadoras especializadas">Calculadoras especializadas</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://alternativeto.net/" target="_blank" rel="noopener">AlternativeTo</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p24" aria-label="Ver descripción de AlternativeTo" data-en-aria="Show description of AlternativeTo" data-fr-aria="Voir la description de AlternativeTo" data-pt-aria="Ver descrição de AlternativeTo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p24"><div><p data-en="Software alternatives" data-fr="Alternatives logicielles" data-pt="Alternativas de software">Alternativas de software</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.ilovepdf.com" target="_blank" rel="noopener">I Love PDF</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p25" aria-label="Ver descripción de I Love PDF" data-en-aria="Show description of I Love PDF" data-fr-aria="Voir la description de I Love PDF" data-pt-aria="Ver descrição de I Love PDF">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p25"><div><p data-en="PDF toolkit" data-fr="Outils pour PDF" data-pt="Ferramentas para PDF">Herramientas para PDF</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.accountkiller.com/en/home" target="_blank" rel="noopener">Account Killer</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p26" aria-label="Ver descripción de Account Killer" data-en-aria="Show description of Account Killer" data-fr-aria="Voir la description de Account Killer" data-pt-aria="Ver descrição de Account Killer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p26"><div><p data-en="Delete-account guides" data-fr="Guides pour supprimer des comptes" data-pt="Guias para excluir contas">Guías para eliminar cuentas</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://namechk.com/" target="_blank" rel="noopener">Namechk</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p27" aria-label="Ver descripción de Namechk" data-en-aria="Show description of Namechk" data-fr-aria="Voir la description de Namechk" data-pt-aria="Ver descrição de Namechk">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p27"><div><p data-en="Username availability" data-fr="Disponibilité des noms d&#x27;utilisateur" data-pt="Disponibilidade de nomes de usuário">Disponibilidad de nombres de usuario</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.gethuman.com" target="_blank" rel="noopener">Get Human</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p28" aria-label="Ver descripción de Get Human" data-en-aria="Show description of Get Human" data-fr-aria="Voir la description de Get Human" data-pt-aria="Ver descrição de Get Human">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p28"><div><p data-en="Human support shortcuts" data-fr="Raccourcis pour joindre un vrai conseiller" data-pt="Atalhos para falar com um atendente humano">Atajos para hablar con atención humana</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://dealseek.com/" target="_blank" rel="noopener">DealSeek</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p29" aria-label="Ver descripción de DealSeek" data-en-aria="Show description of DealSeek" data-fr-aria="Voir la description de DealSeek" data-pt-aria="Ver descrição de DealSeek">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p29"><div><p data-en="Free Amazon Deals and Coupon website" data-fr="Site gratuit d&#x27;offres et de coupons Amazon" data-pt="Site gratuito de ofertas e cupons da Amazon">Sitio gratuito de ofertas y cupones de Amazon</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://humva.com/?utm_source=maxtalkstech&amp;utm_medium=kol" target="_blank" rel="noopener">Humva</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p30" aria-label="Ver descripción de Humva" data-en-aria="Show description of Humva" data-fr-aria="Voir la description de Humva" data-pt-aria="Ver descrição de Humva">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p30"><div><p data-en="Create your own AI avatar" data-fr="Crée ton propre avatar avec l&#x27;IA" data-pt="Crie seu próprio avatar com IA">Crea tu propio avatar con IA</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://flowith.io/" target="_blank" rel="noopener">Flowith</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p31" aria-label="Ver descripción de Flowith" data-en-aria="Show description of Flowith" data-fr-aria="Voir la description de Flowith" data-pt-aria="Ver descrição de Flowith">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p31"><div><p data-en="Superpowered AI agent that does everything" data-fr="Un agent IA surpuissant qui fait tout" data-pt="Agente de IA superpoderoso que faz tudo">Agente de IA superpoderoso que lo hace todo</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://deepstock.com/" target="_blank" rel="noopener">Deepstock</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p32" aria-label="Ver descripción de Deepstock" data-en-aria="Show description of Deepstock" data-fr-aria="Voir la description de Deepstock" data-pt-aria="Ver descrição de Deepstock">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p32"><div><p data-en="Millions of royalty-free images to use" data-fr="Des millions d&#x27;images libres de droits" data-pt="Milhões de imagens livres de royalties">Millones de imágenes libres de regalías</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://app.pixverse.ai/home" target="_blank" rel="noopener">Pixverse</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p33" aria-label="Ver descripción de Pixverse" data-en-aria="Show description of Pixverse" data-fr-aria="Voir la description de Pixverse" data-pt-aria="Ver descrição de Pixverse">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p33"><div><p data-en="Best image-to-video generator" data-fr="Le meilleur générateur de vidéos à partir d&#x27;images" data-pt="O melhor gerador de vídeos a partir de imagens">El mejor generador de video a partir de imágenes</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://savefbs.com/" target="_blank" rel="noopener">SaveFBS</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p34" aria-label="Ver descripción de SaveFBS" data-en-aria="Show description of SaveFBS" data-fr-aria="Voir la description de SaveFBS" data-pt-aria="Ver descrição de SaveFBS">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p34"><div><p data-en="Download facebook videos for free" data-fr="Télécharge des vidéos Facebook gratuitement" data-pt="Baixe vídeos do Facebook de graça">Descarga videos de Facebook gratis</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://imagineexplainers.com/" target="_blank" rel="noopener">ImagineExplainers</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p35" aria-label="Ver descripción de ImagineExplainers" data-en-aria="Show description of ImagineExplainers" data-fr-aria="Voir la description de ImagineExplainers" data-pt-aria="Ver descrição de ImagineExplainers">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p35"><div><p data-en="Create informational videos instantly, no editing required" data-fr="Crée des vidéos explicatives instantanément, sans montage" data-pt="Crie vídeos informativos na hora, sem editar">Crea videos informativos al instante, sin editar</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://hailuoai.video/" target="_blank" rel="noopener">HailuoAi</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p36" aria-label="Ver descripción de HailuoAi" data-en-aria="Show description of HailuoAi" data-fr-aria="Voir la description de HailuoAi" data-pt-aria="Ver descrição de HailuoAi">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p36"><div><p data-en="Create stunning videos with sound using AI" data-fr="Crée des vidéos impressionnantes avec du son grâce à l&#x27;IA" data-pt="Crie vídeos impressionantes com som usando IA">Crea videos impresionantes con sonido usando IA</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://app.emergent.sh/" target="_blank" rel="noopener">Emergent</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p37" aria-label="Ver descripción de Emergent" data-en-aria="Show description of Emergent" data-fr-aria="Voir la description de Emergent" data-pt-aria="Ver descrição de Emergent">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p37"><div><p data-en="AI website builder, no coding required" data-fr="Créateur de sites web avec IA, sans coder" data-pt="Criador de sites com IA, sem programar">Creador de sitios web con IA, sin programar</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://fish.audio/" target="_blank" rel="noopener">Fish.Audio</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p38" aria-label="Ver descripción de Fish.Audio" data-en-aria="Show description of Fish.Audio" data-fr-aria="Voir la description de Fish.Audio" data-pt-aria="Ver descrição de Fish.Audio">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p38"><div><p data-en="Clone your voice using AI" data-fr="Clone ta voix avec l&#x27;IA" data-pt="Clone sua voz com IA">Clona tu voz con IA</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.vidalgo.tech/" target="_blank" rel="noopener">Vidalgo</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p39" aria-label="Ver descripción de Vidalgo" data-en-aria="Show description of Vidalgo" data-fr-aria="Voir la description de Vidalgo" data-pt-aria="Ver descrição de Vidalgo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p39"><div><p data-en="Create viral Tiktoks, no editing required" data-fr="Crée des TikTok viraux, sans montage" data-pt="Crie TikToks virais, sem editar">Crea TikToks virales, sin editar</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.vidu.com/" target="_blank" rel="noopener">Vidu</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p40" aria-label="Ver descripción de Vidu" data-en-aria="Show description of Vidu" data-fr-aria="Voir la description de Vidu" data-pt-aria="Ver descrição de Vidu">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p40"><div><p data-en="Top AI video and image generator" data-fr="Générateur de vidéos et d&#x27;images par IA haut de gamme" data-pt="Gerador de vídeos e imagens com IA de primeira linha">Generador de video e imágenes con IA de primer nivel</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://stockimg.ai/" target="_blank" rel="noopener">StockIMG</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p41" aria-label="Ver descripción de StockIMG" data-en-aria="Show description of StockIMG" data-fr-aria="Voir la description de StockIMG" data-pt-aria="Ver descrição de StockIMG">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p41"><div><p data-en="Generate stock photos, social media posts, and more" data-fr="Génère des photos de stock, des publications pour les réseaux sociaux et plus" data-pt="Gere fotos de banco de imagens, posts para redes sociais e mais">Genera fotos de stock, publicaciones para redes sociales y más</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://vizard.ai/" target="_blank" rel="noopener">Vizard</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p42" aria-label="Ver descripción de Vizard" data-en-aria="Show description of Vizard" data-fr-aria="Voir la description de Vizard" data-pt-aria="Ver descrição de Vizard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p42"><div><p data-en="AI video clipping tool" data-fr="Outil IA pour découper des vidéos" data-pt="Ferramenta de IA para cortar vídeos">Herramienta de IA para recortar videos</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.genspark.ai/" target="_blank" rel="noopener">GenSpark</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p43" aria-label="Ver descripción de GenSpark" data-en-aria="Show description of GenSpark" data-fr-aria="Voir la description de GenSpark" data-pt-aria="Ver descrição de GenSpark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p43"><div><p data-en="Powerful AI tool to create powerpoints and design excel files" data-fr="Outil IA pour créer des présentations et concevoir des feuilles Excel" data-pt="Ferramenta de IA para criar apresentações e planilhas do Excel">Herramienta de IA para crear presentaciones y diseñar hojas de Excel</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://squoosh.app/" target="_blank" rel="noopener">Squoosh</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p44" aria-label="Ver descripción de Squoosh" data-en-aria="Show description of Squoosh" data-fr-aria="Voir la description de Squoosh" data-pt-aria="Ver descrição de Squoosh">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p44"><div><p data-en="Compress images with high quality" data-fr="Compresse des images en gardant une haute qualité" data-pt="Comprima imagens com alta qualidade">Comprime imágenes con alta calidad</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://fingerprint.to" target="_blank" rel="noopener">Fingerprint</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p100" aria-label="Ver descripción de Fingerprint" data-en-aria="Show description of Fingerprint" data-fr-aria="Voir la description de Fingerprint" data-pt-aria="Ver descrição de Fingerprint">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p100"><div><p data-en="Search public profiles by username, email or phone across 700+ platforms" data-fr="Recherche des profils publics par pseudo, e-mail ou téléphone sur plus de 700 plateformes" data-pt="Busque perfis públicos por usuário, e-mail ou telefone em mais de 700 plataformas">Busca perfiles públicos por usuario, correo o teléfono en más de 700 plataformas</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://web.archive.org" target="_blank" rel="noopener">Wayback Machine</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p116" aria-label="Ver descripción de Wayback Machine" data-en-aria="Show description of Wayback Machine" data-fr-aria="Voir la description de Wayback Machine" data-pt-aria="Ver descrição de Wayback Machine">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p116"><div><p data-en="Browse archived versions of web pages" data-fr="Consulte d&#x27;anciennes versions de pages web" data-pt="Consulte versões antigas de páginas da web">Consulta versiones antiguas de páginas web</p></div></div>
+        </li>
+      </ul>
+    </section>
+    <section class="group" data-cat="Libros">
+      <h2 class="cat" data-en="Books" data-fr="Livres" data-pt="Livros">Libros</h2>
+      <ul>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://whichbook.net/" target="_blank" rel="noopener">Which Book</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p45" aria-label="Ver descripción de Which Book" data-en-aria="Show description of Which Book" data-fr-aria="Voir la description de Which Book" data-pt-aria="Ver descrição de Which Book">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p45"><div><p data-en="Mood-based book picks" data-fr="Recommandations de livres selon ton humeur" data-pt="Recomendações de livros de acordo com seu humor">Recomendaciones de libros según tu estado de ánimo</p></div></div>
+        </li>
+      </ul>
+    </section>
+    <section class="group" data-cat="IA">
+      <h2 class="cat" data-en="AI" data-fr="IA" data-pt="IA">IA</h2>
+      <ul>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://remove.bg" target="_blank" rel="noopener">Remove BG</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p46" aria-label="Ver descripción de Remove BG" data-en-aria="Show description of Remove BG" data-fr-aria="Voir la description de Remove BG" data-pt-aria="Ver descrição de Remove BG">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p46"><div><p data-en="Auto background remover" data-fr="Suppression automatique d&#x27;arrière-plan" data-pt="Removedor automático de fundo">Eliminador automático de fondos</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://theinpaint.com" target="_blank" rel="noopener">The Inpaint</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p47" aria-label="Ver descripción de The Inpaint" data-en-aria="Show description of The Inpaint" data-fr-aria="Voir la description de The Inpaint" data-pt-aria="Ver descrição de The Inpaint">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p47"><div><p data-en="Remove objects in photos" data-fr="Supprime des objets de tes photos" data-pt="Remova objetos das suas fotos">Elimina objetos de tus fotos</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.photopea.com/" target="_blank" rel="noopener">Photopea</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p48" aria-label="Ver descripción de Photopea" data-en-aria="Show description of Photopea" data-fr-aria="Voir la description de Photopea" data-pt-aria="Ver descrição de Photopea">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p48"><div><p data-en="Online Photoshop clone" data-fr="Clone de Photoshop en ligne" data-pt="Clone do Photoshop online">Clon de Photoshop en línea</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://cleanup.pictures/" target="_blank" rel="noopener">Cleanup Pictures</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p49" aria-label="Ver descripción de Cleanup Pictures" data-en-aria="Show description of Cleanup Pictures" data-fr-aria="Voir la description de Cleanup Pictures" data-pt-aria="Ver descrição de Cleanup Pictures">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p49"><div><p data-en="Remove objects in images" data-fr="Supprime des objets de tes images" data-pt="Remova objetos das suas imagens">Elimina objetos de tus imágenes</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://blaze.today/study/" target="_blank" rel="noopener">AI Blaze</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p50" aria-label="Ver descripción de AI Blaze" data-en-aria="Show description of AI Blaze" data-fr-aria="Voir la description de AI Blaze" data-pt-aria="Ver descrição de AI Blaze">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p50"><div><p data-en="Free AI writing and research tool" data-fr="Outil IA gratuit pour écrire et faire des recherches" data-pt="Ferramenta de IA gratuita para escrever e pesquisar">Herramienta de IA gratuita para escribir e investigar</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://quickdraw.withgoogle.com/" target="_blank" rel="noopener">Quick Draw (Google)</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p51" aria-label="Ver descripción de Quick Draw (Google)" data-en-aria="Show description of Quick Draw (Google)" data-fr-aria="Voir la description de Quick Draw (Google)" data-pt-aria="Ver descrição de Quick Draw (Google)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p51"><div><p data-en="Doodle game where AI guesses your drawings" data-fr="Jeu de dessin où l&#x27;IA devine tes griffonnages" data-pt="Jogo de rabiscos em que a IA adivinha seus desenhos">Juego de garabatos donde la IA adivina tus dibujos</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://same.energy/" target="_blank" rel="noopener">Same Energy</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p52" aria-label="Ver descripción de Same Energy" data-en-aria="Show description of Same Energy" data-fr-aria="Voir la description de Same Energy" data-pt-aria="Ver descrição de Same Energy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p52"><div><p data-en="Find visually similar images for inspiration" data-fr="Trouve des images visuellement similaires pour t&#x27;inspirer" data-pt="Encontre imagens visualmente parecidas para se inspirar">Encuentra imágenes visualmente similares para inspirarte</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://thispersondoesnotexist.com/" target="_blank" rel="noopener">This Person Does Not Exist</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p53" aria-label="Ver descripción de This Person Does Not Exist" data-en-aria="Show description of This Person Does Not Exist" data-fr-aria="Voir la description de This Person Does Not Exist" data-pt-aria="Ver descrição de This Person Does Not Exist">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p53"><div><p data-en="AI-generated faces that don’t exist" data-fr="Des visages générés par IA qui n&#x27;existent pas" data-pt="Rostos gerados por IA que não existem">Rostros generados por IA que no existen</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.pippit.ai/" target="_blank" rel="noopener">Pippit</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p54" aria-label="Ver descripción de Pippit" data-en-aria="Show description of Pippit" data-fr-aria="Voir la description de Pippit" data-pt-aria="Ver descrição de Pippit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p54"><div><p data-en="AI Avatars" data-fr="Avatars IA" data-pt="Avatares com IA">Avatares con IA</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://runable.com/?utm_source=TT&amp;utm_medium=if" target="_blank" rel="noopener">Runable</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p55" aria-label="Ver descripción de Runable" data-en-aria="Show description of Runable" data-fr-aria="Voir la description de Runable" data-pt-aria="Ver descrição de Runable">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p55"><div><p data-en="Create presentations and websites in seconds" data-fr="Crée des présentations et des sites web en quelques secondes" data-pt="Crie apresentações e sites em segundos">Crea presentaciones y sitios web en segundos</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://originality.ai/" target="_blank" rel="noopener">Originality</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p56" aria-label="Ver descripción de Originality" data-en-aria="Show description of Originality" data-fr-aria="Voir la description de Originality" data-pt-aria="Ver descrição de Originality">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p56"><div><p data-en="Plagiarism checker" data-fr="Détecteur de plagiat" data-pt="Detector de plágio">Detector de plagio</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://deepvo.ai/en" target="_blank" rel="noopener">Deepvo</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p57" aria-label="Ver descripción de Deepvo" data-en-aria="Show description of Deepvo" data-fr-aria="Voir la description de Deepvo" data-pt-aria="Ver descrição de Deepvo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p57"><div><p data-en="Transcribe school lectures and work meetings" data-fr="Transcris des cours et des réunions de travail" data-pt="Transcreva aulas e reuniões de trabalho">Transcribe clases y reuniones de trabajo</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://lightpdf.com/tools" target="_blank" rel="noopener">Light PDF</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p58" aria-label="Ver descripción de Light PDF" data-en-aria="Show description of Light PDF" data-fr-aria="Voir la description de Light PDF" data-pt-aria="Ver descrição de Light PDF">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p58"><div><p data-en="Free PDF editing tools" data-fr="Outils gratuits pour modifier des PDF" data-pt="Ferramentas gratuitas para editar PDF">Herramientas gratuitas para editar PDF</p></div></div>
+        </li>
+      </ul>
+    </section>
+    <section class="group" data-cat="Música">
+      <h2 class="cat" data-en="Music" data-fr="Musique" data-pt="Música">Música</h2>
+      <ul>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://tunefind.com/" target="_blank" rel="noopener">Tune Find</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p59" aria-label="Ver descripción de Tune Find" data-en-aria="Show description of Tune Find" data-fr-aria="Voir la description de Tune Find" data-pt-aria="Ver descrição de Tune Find">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p59"><div><p data-en="TV/film song ID" data-fr="Identifie les chansons des séries et des films" data-pt="Identifique músicas de séries e filmes">Identifica canciones de series y películas</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.music-map.com/" target="_blank" rel="noopener">Music Map</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p60" aria-label="Ver descripción de Music Map" data-en-aria="Show description of Music Map" data-fr-aria="Voir la description de Music Map" data-pt-aria="Ver descrição de Music Map">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p60"><div><p data-en="Similar artist graph" data-fr="Graphe d&#x27;artistes similaires" data-pt="Grafo de artistas parecidos">Grafo de artistas similares</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://vocalremover.com/" target="_blank" rel="noopener">Vocal Remover</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p61" aria-label="Ver descripción de Vocal Remover" data-en-aria="Show description of Vocal Remover" data-fr-aria="Voir la description de Vocal Remover" data-pt-aria="Ver descrição de Vocal Remover">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p61"><div><p data-en="Split vocals &amp; music" data-fr="Sépare la voix et la musique" data-pt="Separe a voz e a música">Separa la voz y la música</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.whosampled.com/" target="_blank" rel="noopener">WhoSampled</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p62" aria-label="Ver descripción de WhoSampled" data-en-aria="Show description of WhoSampled" data-fr-aria="Voir la description de WhoSampled" data-pt-aria="Ver descrição de WhoSampled">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p62"><div><p data-en="Song samples database" data-fr="Base de données de samples de chansons" data-pt="Banco de dados de samples de músicas">Base de datos de samples de canciones</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://radio.garden/" target="_blank" rel="noopener">Radio Garden</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p63" aria-label="Ver descripción de Radio Garden" data-en-aria="Show description of Radio Garden" data-fr-aria="Voir la description de Radio Garden" data-pt-aria="Ver descrição de Radio Garden">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p63"><div><p data-en="Spin a globe and explore live radio worldwide" data-fr="Fais tourner le globe et explore des radios en direct du monde entier" data-pt="Gire o globo e explore rádios ao vivo do mundo todo">Gira el globo y explora radio en vivo de todo el mundo</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://patatap.com/" target="_blank" rel="noopener">Patatap</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p64" aria-label="Ver descripción de Patatap" data-en-aria="Show description of Patatap" data-fr-aria="Voir la description de Patatap" data-pt-aria="Ver descrição de Patatap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p64"><div><p data-en="Create music and visuals with keyboard input" data-fr="Crée de la musique et des effets visuels avec le clavier" data-pt="Crie música e efeitos visuais com o teclado">Crea música y efectos visuales con el teclado</p></div></div>
+        </li>
+      </ul>
+    </section>
+    <section class="group" data-cat="Viajes">
+      <h2 class="cat" data-en="Travel" data-fr="Voyage" data-pt="Viagens">Viajes</h2>
+      <ul>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.seatguru.com/" target="_blank" rel="noopener">Seat Guru</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p65" aria-label="Ver descripción de Seat Guru" data-en-aria="Show description of Seat Guru" data-fr-aria="Voir la description de Seat Guru" data-pt-aria="Ver descrição de Seat Guru">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p65"><div><p data-en="Airplane seat guide" data-fr="Guide des sièges d&#x27;avion" data-pt="Guia de assentos de avião">Guía de asientos de avión</p></div></div>
+        </li>
+      </ul>
+    </section>
+    <section class="group" data-cat="Salud">
+      <h2 class="cat" data-en="Health" data-fr="Santé" data-pt="Saúde">Salud</h2>
+      <ul>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://sleepyti.me" target="_blank" rel="noopener">SleepyTime</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p66" aria-label="Ver descripción de SleepyTime" data-en-aria="Show description of SleepyTime" data-fr-aria="Voir la description de SleepyTime" data-pt-aria="Ver descrição de SleepyTime">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p66"><div><p data-en="Optimal sleep times" data-fr="Heures idéales pour dormir" data-pt="Horários ideais para dormir">Horas óptimas para dormir</p></div></div>
+        </li>
+      </ul>
+    </section>
+    <section class="group" data-cat="Comida">
+      <h2 class="cat" data-en="Food" data-fr="Alimentation" data-pt="Comida">Comida</h2>
+      <ul>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.tasteatlas.com/" target="_blank" rel="noopener">Taste Atlas</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p67" aria-label="Ver descripción de Taste Atlas" data-en-aria="Show description of Taste Atlas" data-fr-aria="Voir la description de Taste Atlas" data-pt-aria="Ver descrição de Taste Atlas">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p67"><div><p data-en="World food guide" data-fr="Guide gastronomique du monde" data-pt="Guia gastronômico do mundo">Guía gastronómica del mundo</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="http://whatthefuckshouldimakefordinner.com/" target="_blank" rel="noopener">What Should I Make?</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p68" aria-label="Ver descripción de What Should I Make?" data-en-aria="Show description of What Should I Make?" data-fr-aria="Voir la description de What Should I Make?" data-pt-aria="Ver descrição de What Should I Make?">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p68"><div><p data-en="Random dinner idea" data-fr="Idée de dîner au hasard" data-pt="Ideia de jantar aleatória">Idea de cena al azar</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.eatthismuch.com/" target="_blank" rel="noopener">Eat This Much</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p69" aria-label="Ver descripción de Eat This Much" data-en-aria="Show description of Eat This Much" data-fr-aria="Voir la description de Eat This Much" data-pt-aria="Ver descrição de Eat This Much">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p69"><div><p data-en="Auto meal planner" data-fr="Planificateur de repas automatique" data-pt="Planejador de refeições automático">Planificador de comidas automático</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="http://hackthemenu.com/" target="_blank" rel="noopener">Hack the Menu</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p70" aria-label="Ver descripción de Hack the Menu" data-en-aria="Show description of Hack the Menu" data-fr-aria="Voir la description de Hack the Menu" data-pt-aria="Ver descrição de Hack the Menu">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p70"><div><p data-en="Secret fast-food menus" data-fr="Menus secrets de la restauration rapide" data-pt="Menus secretos de fast food">Menús secretos de comida rápida</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.justtherecipe.com/" target="_blank" rel="noopener">Just The Recipe</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p71" aria-label="Ver descripción de Just The Recipe" data-en-aria="Show description of Just The Recipe" data-fr-aria="Voir la description de Just The Recipe" data-pt-aria="Ver descrição de Just The Recipe">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p71"><div><p data-en="Recipe-only extractor" data-fr="Extrait uniquement la recette" data-pt="Extrai somente a receita">Extrae solo la receta</p></div></div>
+        </li>
+      </ul>
+    </section>
+    <section class="group" data-cat="Educación">
+      <h2 class="cat" data-en="Education" data-fr="Éducation" data-pt="Educação">Educación</h2>
+      <ul>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.docsity.com/en/" target="_blank" rel="noopener">Docsity</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p72" aria-label="Ver descripción de Docsity" data-en-aria="Show description of Docsity" data-fr-aria="Voir la description de Docsity" data-pt-aria="Ver descrição de Docsity">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p72"><div><p data-en="Past exams &amp; notes" data-fr="Anciens examens et notes de cours" data-pt="Provas anteriores e anotações">Exámenes anteriores y apuntes</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://cheatography.com" target="_blank" rel="noopener">Cheatography</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p73" aria-label="Ver descripción de Cheatography" data-en-aria="Show description of Cheatography" data-fr-aria="Voir la description de Cheatography" data-pt-aria="Ver descrição de Cheatography">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p73"><div><p data-en="Printable cheat sheets" data-fr="Aide-mémoire imprimables" data-pt="Folhas de consulta para imprimir">Hojas de referencia imprimibles</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.edx.org/" target="_blank" rel="noopener">edX</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p74" aria-label="Ver descripción de edX" data-en-aria="Show description of edX" data-fr-aria="Voir la description de edX" data-pt-aria="Ver descrição de edX">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p74"><div><p data-en="Free university courses" data-fr="Cours universitaires gratuits" data-pt="Cursos universitários gratuitos">Cursos universitarios gratuitos</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.classcentral.com/report/free-certificates/" target="_blank" rel="noopener">Class Central</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p75" aria-label="Ver descripción de Class Central" data-en-aria="Show description of Class Central" data-fr-aria="Voir la description de Class Central" data-pt-aria="Ver descrição de Class Central">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p75"><div><p data-en="Free certificate courses" data-fr="Cours gratuits avec certificat" data-pt="Cursos gratuitos com certificado">Cursos gratuitos con certificado</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.lingohut.com/en" target="_blank" rel="noopener">LingoHut</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p76" aria-label="Ver descripción de LingoHut" data-en-aria="Show description of LingoHut" data-fr-aria="Voir la description de LingoHut" data-pt-aria="Ver descrição de LingoHut">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p76"><div><p data-en="Learn languages for free" data-fr="Apprends des langues gratuitement" data-pt="Aprenda idiomas de graça">Aprende idiomas gratis</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://human.biodigital.com/" target="_blank" rel="noopener">Human Biodigital</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p77" aria-label="Ver descripción de Human Biodigital" data-en-aria="Show description of Human Biodigital" data-fr-aria="Voir la description de Human Biodigital" data-pt-aria="Ver descrição de Human Biodigital">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p77"><div><p data-en="Free 3D model of a human body and anatomy lessons" data-fr="Modèle 3D gratuit du corps humain et cours d&#x27;anatomie" data-pt="Modelo 3D gratuito do corpo humano e aulas de anatomia">Modelo 3D gratuito del cuerpo humano y lecciones de anatomía</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.gutenberg.org/" target="_blank" rel="noopener">Project Gutenberg</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p78" aria-label="Ver descripción de Project Gutenberg" data-en-aria="Show description of Project Gutenberg" data-fr-aria="Voir la description de Project Gutenberg" data-pt-aria="Ver descrição de Project Gutenberg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p78"><div><p data-en="75,000 free books" data-fr="75 000 livres gratuits" data-pt="75.000 livros grátis">75,000 libros gratis</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://chatedu.io/en" target="_blank" rel="noopener">ChatEDU</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p79" aria-label="Ver descripción de ChatEDU" data-en-aria="Show description of ChatEDU" data-fr-aria="Voir la description de ChatEDU" data-pt-aria="Ver descrição de ChatEDU">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p79"><div><p data-en="Create study guides, practice quizzes, and more" data-fr="Crée des fiches de révision, des quiz d&#x27;entraînement et plus" data-pt="Crie guias de estudo, questionários de prática e mais">Crea guías de estudio, cuestionarios de práctica y más</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.biorender.com/" target="_blank" rel="noopener">bioRender</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p80" aria-label="Ver descripción de bioRender" data-en-aria="Show description of bioRender" data-fr-aria="Voir la description de bioRender" data-pt-aria="Ver descrição de bioRender">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p80"><div><p data-en="Free icons and templates from 30+ fields of life sciences" data-fr="Icônes et modèles gratuits issus de plus de 30 domaines des sciences de la vie" data-pt="Ícones e modelos grátis de mais de 30 áreas das ciências da vida">Íconos y plantillas gratis de más de 30 áreas de las ciencias de la vida</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://solvely.ai/" target="_blank" rel="noopener">Solvely.ai</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p81" aria-label="Ver descripción de Solvely.ai" data-en-aria="Show description of Solvely.ai" data-fr-aria="Voir la description de Solvely.ai" data-pt-aria="Ver descrição de Solvely.ai">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p81"><div><p data-en="Generate quizzes, flashcards, and solve homework problems" data-fr="Génère des quiz et des cartes mémoire, et résous tes devoirs" data-pt="Gere questionários e flashcards, e resolva lições de casa">Genera cuestionarios y tarjetas de estudio, y resuelve tareas</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://openlibrary.org/" target="_blank" rel="noopener">Open Library</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p82" aria-label="Ver descripción de Open Library" data-en-aria="Show description of Open Library" data-fr-aria="Voir la description de Open Library" data-pt-aria="Ver descrição de Open Library">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p82"><div><p data-en="Millions of free books and textbooks" data-fr="Des millions de livres et de manuels gratuits" data-pt="Milhões de livros e livros didáticos grátis">Millones de libros y libros de texto gratis</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.education.com/" target="_blank" rel="noopener">Education</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p83" aria-label="Ver descripción de Education" data-en-aria="Show description of Education" data-fr-aria="Voir la description de Education" data-pt-aria="Ver descrição de Education">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p83"><div><p data-en="Free printable worksheets K-8th Grade" data-fr="Fiches d&#x27;exercices imprimables gratuites de la maternelle à la 8e année" data-pt="Folhas de atividades imprimíveis grátis, da educação infantil ao 8º ano">Hojas de trabajo imprimibles gratis de kínder a 8.º grado</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p115" aria-label="Ver descripción de Internet Archive" data-en-aria="Show description of Internet Archive" data-fr-aria="Voir la description de Internet Archive" data-pt-aria="Ver descrição de Internet Archive">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p115"><div><p data-en="Free digital library with books, movies, music and the Wayback Machine" data-fr="Bibliothèque numérique gratuite avec livres, films, musique et la Wayback Machine" data-pt="Biblioteca digital gratuita com livros, filmes, música e a Wayback Machine">Biblioteca digital gratuita con libros, películas, música y la Wayback Machine</p></div></div>
+        </li>
+      </ul>
+    </section>
+    <section class="group" data-cat="Ejercicio">
+      <h2 class="cat" data-en="Fitness" data-fr="Sport" data-pt="Exercícios">Ejercicio</h2>
+      <ul>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://musclewiki.com/" target="_blank" rel="noopener">Muscle Wiki</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p84" aria-label="Ver descripción de Muscle Wiki" data-en-aria="Show description of Muscle Wiki" data-fr-aria="Voir la description de Muscle Wiki" data-pt-aria="Ver descrição de Muscle Wiki">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p84"><div><p data-en="Target muscle workouts" data-fr="Exercices par muscle" data-pt="Treinos por músculo">Rutinas por músculo</p></div></div>
+        </li>
+      </ul>
+    </section>
+    <section class="group" data-cat="Juegos">
+      <h2 class="cat" data-en="Games" data-fr="Jeux" data-pt="Jogos">Juegos</h2>
+      <ul>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://playretrogames.com" target="_blank" rel="noopener">Play Retro Games</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p85" aria-label="Ver descripción de Play Retro Games" data-en-aria="Show description of Play Retro Games" data-fr-aria="Voir la description de Play Retro Games" data-pt-aria="Ver descrição de Play Retro Games">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p85"><div><p data-en="Browser retro games" data-fr="Jeux rétro dans le navigateur" data-pt="Jogos retrô no navegador">Juegos retro en el navegador</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.geoguessr.com/free" target="_blank" rel="noopener">GeoGuessr (Free Version)</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p86" aria-label="Ver descripción de GeoGuessr (Free Version)" data-en-aria="Show description of GeoGuessr (Free Version)" data-fr-aria="Voir la description de GeoGuessr (Free Version)" data-pt-aria="Ver descrição de GeoGuessr (Free Version)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p86"><div><p data-en="Guess real-world locations using Street View" data-fr="Devine des lieux réels avec Street View" data-pt="Adivinhe lugares reais com o Street View">Adivina lugares reales con Street View</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://hiddenpalace.org" target="_blank" rel="noopener">Hidden Palace</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p114" aria-label="Ver descripción de Hidden Palace" data-en-aria="Show description of Hidden Palace" data-fr-aria="Voir la description de Hidden Palace" data-pt-aria="Ver descrição de Hidden Palace">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p114"><div><p data-en="Video game preservation: prototypes, demos and unreleased games" data-fr="Préservation du jeu vidéo : prototypes, démos et jeux inédits" data-pt="Preservação de videogames: protótipos, demos e jogos não lançados">Preservación de videojuegos: prototipos, demos y juegos sin lanzar</p></div></div>
+        </li>
+      </ul>
+    </section>
+    <section class="group" data-cat="Diversión">
+      <h2 class="cat" data-en="Fun" data-fr="Amusement" data-pt="Diversão">Diversión</h2>
+      <ul>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://monkeytype.com/" target="_blank" rel="noopener">MonkeyType</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p87" aria-label="Ver descripción de MonkeyType" data-en-aria="Show description of MonkeyType" data-fr-aria="Voir la description de MonkeyType" data-pt-aria="Ver descrição de MonkeyType">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p87"><div><p data-en="Free typing test to improve speed" data-fr="Test de dactylographie gratuit pour gagner en vitesse" data-pt="Teste de digitação gratuito para ganhar velocidade">Prueba de mecanografía gratuita para ganar velocidad</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://drivenlisten.com/" target="_blank" rel="noopener">Drive and Listen</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p88" aria-label="Ver descripción de Drive and Listen" data-en-aria="Show description of Drive and Listen" data-fr-aria="Voir la description de Drive and Listen" data-pt-aria="Ver descrição de Drive and Listen">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p88"><div><p data-en="Drive virtually through global cities with local radio" data-fr="Parcours les villes du monde avec la radio locale" data-pt="Percorra cidades do mundo com rádio local">Recorre ciudades del mundo con radio local</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://randomstreetview.com/" target="_blank" rel="noopener">Random Street View</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p89" aria-label="Ver descripción de Random Street View" data-en-aria="Show description of Random Street View" data-fr-aria="Voir la description de Random Street View" data-pt-aria="Ver descrição de Random Street View">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p89"><div><p data-en="Jump to random Google Street View locations" data-fr="Saute vers des lieux aléatoires de Google Street View" data-pt="Pule para locais aleatórios do Google Street View">Salta a ubicaciones aleatorias de Google Street View</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.3dtuning.com/en-US/" target="_blank" rel="noopener">3dTuning</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p90" aria-label="Ver descripción de 3dTuning" data-en-aria="Show description of 3dTuning" data-fr-aria="Voir la description de 3dTuning" data-pt-aria="Ver descrição de 3dTuning">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p90"><div><p data-en="Design hundreds of car types" data-fr="Personnalise des centaines de modèles de voitures" data-pt="Personalize centenas de tipos de carros">Diseña cientos de tipos de autos</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.planyourroom.com/" target="_blank" rel="noopener">Plan Your Room</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p91" aria-label="Ver descripción de Plan Your Room" data-en-aria="Show description of Plan Your Room" data-fr-aria="Voir la description de Plan Your Room" data-pt-aria="Ver descrição de Plan Your Room">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p91"><div><p data-en="Design any room in your home for free" data-fr="Conçois n&#x27;importe quelle pièce de ta maison gratuitement" data-pt="Projete qualquer cômodo da sua casa de graça">Diseña cualquier cuarto de tu casa gratis</p></div></div>
+        </li>
+      </ul>
+    </section>
+    <section class="group" data-cat="Arte">
+      <h2 class="cat" data-en="Art" data-fr="Art" data-pt="Arte">Arte</h2>
+      <ul>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://29a.ch/sandbox/2011/neonflames/" target="_blank" rel="noopener">Neon Flames</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p92" aria-label="Ver descripción de Neon Flames" data-en-aria="Show description of Neon Flames" data-fr-aria="Voir la description de Neon Flames" data-pt-aria="Ver descrição de Neon Flames">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p92"><div><p data-en="Create cosmic art with glowing brushstrokes" data-fr="Crée de l&#x27;art cosmique avec des traits lumineux" data-pt="Crie arte cósmica com traços brilhantes">Crea arte cósmico con trazos brillantes</p></div></div>
+        </li>
+      </ul>
+    </section>
+    <section class="group" data-cat="Espacio">
+      <h2 class="cat" data-en="Space" data-fr="Espace" data-pt="Espaço">Espacio</h2>
+      <ul>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://stars.chromeexperiments.com/" target="_blank" rel="noopener">100,000 Stars</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p93" aria-label="Ver descripción de 100,000 Stars" data-en-aria="Show description of 100,000 Stars" data-fr-aria="Voir la description de 100,000 Stars" data-pt-aria="Ver descrição de 100,000 Stars">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p93"><div><p data-en="3D interactive exploration of our galaxy" data-fr="Exploration 3D interactive de notre galaxie" data-pt="Exploração 3D interativa da nossa galáxia">Exploración 3D interactiva de nuestra galaxia</p></div></div>
+        </li>
+      </ul>
+    </section>
+    <section class="group" data-cat="Nostalgia">
+      <h2 class="cat" data-en="Nostalgia" data-fr="Nostalgie" data-pt="Nostalgia">Nostalgia</h2>
+      <ul>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://90s.myretrotvs.com/" target="_blank" rel="noopener">My90sTV</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p94" aria-label="Ver descripción de My90sTV" data-en-aria="Show description of My90sTV" data-fr-aria="Voir la description de My90sTV" data-pt-aria="Ver descrição de My90sTV">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p94"><div><p data-en="Watch randomized 90s TV clips" data-fr="Regarde des extraits aléatoires de télé des années 90" data-pt="Assista a clipes aleatórios de TV dos anos 90">Mira clips aleatorios de TV de los años 90</p></div></div>
+        </li>
+      </ul>
+    </section>
+    <section class="group" data-cat="Aviación">
+      <h2 class="cat" data-en="Aviation" data-fr="Aviation" data-pt="Aviação">Aviación</h2>
+      <ul>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://www.flightradar24.com/51.47,0.46/6" target="_blank" rel="noopener">Flightradar24</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p95" aria-label="Ver descripción de Flightradar24" data-en-aria="Show description of Flightradar24" data-fr-aria="Voir la description de Flightradar24" data-pt-aria="Ver descrição de Flightradar24">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p95"><div><p data-en="Track global flights in real time" data-fr="Suis les vols du monde entier en temps réel" data-pt="Acompanhe voos do mundo todo em tempo real">Sigue vuelos de todo el mundo en tiempo real</p></div></div>
+        </li>
+      </ul>
+    </section>
+    <section class="group" data-cat="Programación">
+      <h2 class="cat" data-en="Coding" data-fr="Programmation" data-pt="Programação">Programación</h2>
+      <ul>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://magicloops.dev/" target="_blank" rel="noopener">Magic Loops</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p96" aria-label="Ver descripción de Magic Loops" data-en-aria="Show description of Magic Loops" data-fr-aria="Voir la description de Magic Loops" data-pt-aria="Ver descrição de Magic Loops">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p96"><div><p data-en="Build mobile and web apps with no coding" data-fr="Crée des applis mobiles et web sans coder" data-pt="Crie apps móveis e web sem programar">Crea apps móviles y web sin programar</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://rocket.new/" target="_blank" rel="noopener">Rocket</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p97" aria-label="Ver descripción de Rocket" data-en-aria="Show description of Rocket" data-fr-aria="Voir la description de Rocket" data-pt-aria="Ver descrição de Rocket">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p97"><div><p data-en="Build mobile and web apps with no coding" data-fr="Crée des applis mobiles et web sans coder" data-pt="Crie apps móveis e web sem programar">Crea apps móviles y web sin programar</p></div></div>
+        </li>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://trickle.so/" target="_blank" rel="noopener">Trickle</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p98" aria-label="Ver descripción de Trickle" data-en-aria="Show description of Trickle" data-fr-aria="Voir la description de Trickle" data-pt-aria="Ver descrição de Trickle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p98"><div><p data-en="Build mobile and web apps with no coding" data-fr="Crée des applis mobiles et web sans coder" data-pt="Crie apps móveis e web sem programar">Crea apps móviles y web sin programar</p></div></div>
+        </li>
+      </ul>
+    </section>
+    <section class="group" data-cat="Finanzas">
+      <h2 class="cat" data-en="Finance" data-fr="Finance" data-pt="Finanças">Finanzas</h2>
+      <ul>
+        <li class="card">
+          <div class="row">
+            <a class="link" href="https://apps.apple.com/us/app/cleo-ai-smart-money-manager/id1447274646" target="_blank" rel="noopener">Cleo</a>
+            <button class="toggle" type="button" aria-expanded="false" aria-controls="p99" aria-label="Ver descripción de Cleo" data-en-aria="Show description of Cleo" data-fr-aria="Voir la description de Cleo" data-pt-aria="Ver descrição de Cleo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="panel" id="p99"><div><p data-en="Free personal finance and budgeting app" data-fr="Appli gratuite de finances personnelles et de budget" data-pt="App gratuito de finanças pessoais e orçamento">App gratuita de finanzas personales y presupuesto</p></div></div>
+        </li>
+      </ul>
+    </section>
+      <p class="empty" id="empty" hidden data-en="No results" data-fr="Aucun résultat" data-pt="Nenhum resultado">Sin resultados</p>
+    </div>
+  </div>
+</main>
+<script>
+  var typedEl = document.getElementById('typed');
+  var typeTimer;
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.typeTitle = function (text) {
+    clearTimeout(typeTimer);
+    if (reduceMotion) { typedEl.textContent = text; return; }
+    typedEl.textContent = '';
+    var i = 0;
+    typeTimer = setTimeout(function type() {
+      typedEl.textContent = text.slice(0, ++i);
+      if (i < text.length) typeTimer = setTimeout(type, 70 + Math.random() * 70);
+    }, 350);
+  };
+  window.typeTitle(typedEl.dataset.es);
+  document.querySelectorAll('button.toggle').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var open = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!open));
+      document.getElementById(btn.getAttribute('aria-controls')).classList.toggle('open', !open);
+    });
+  });
+</script>
+<script>
+  (function () {
+    var btns = document.querySelectorAll('.cat-btn');
+    var groups = document.querySelectorAll('.group');
+    var empty = document.getElementById('empty');
+    var box = document.getElementById('search');
+    var toggle = document.getElementById('search-toggle');
+    var input = document.getElementById('search-input');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var state = { cat: 'todos', q: '' };
+
+    function norm(t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+
+    // Texto buscable de cada enlace: nombre, descripcion y categoria en ambos idiomas
+    groups.forEach(function (g) {
+      var h = g.querySelector('h2');
+      var catText = [g.dataset.cat, h.dataset.en, h.dataset.fr, h.dataset.pt].join(' ');
+      g.querySelectorAll('.card').forEach(function (c) {
+        var p = c.querySelector('.panel p');
+        c.dataset.q = norm([c.querySelector('.link').textContent, p.textContent, p.dataset.en, p.dataset.fr, p.dataset.pt, catText].join(' '));
+      });
+    });
+
+    function render() {
+      var q = norm(state.q.trim());
+      var shown = 0;
+      groups.forEach(function (g) {
+        var n = 0;
+        g.querySelectorAll('.card').forEach(function (c) {
+          var ok = !q || c.dataset.q.indexOf(q) !== -1;
+          c.hidden = !ok;
+          if (ok) n++;
+        });
+        g.hidden = q ? n === 0 : (state.cat !== 'todos' && g.dataset.cat !== state.cat);
+        if (!g.hidden) shown += n;
+      });
+      empty.hidden = !(q && shown === 0);
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat)); });
+    }
+
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.cat = b.dataset.cat;
+        state.q = '';
+        input.value = '';
+        render();
+        if (window.innerWidth < 640) {
+          document.getElementById('lista').scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+        }
+      });
+    });
+
+    function setSearchOpen(open) {
+      box.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      if (open) {
+        requestAnimationFrame(function () { input.focus(); });
+      } else if (state.q) {
+        state.q = '';
+        input.value = '';
+        render();
+      }
+    }
+    toggle.addEventListener('click', function () { setSearchOpen(!box.classList.contains('open')); });
+    input.addEventListener('input', function () {
+      state.q = input.value;
+      if (state.q.trim()) state.cat = 'todos';
+      render();
+    });
+    input.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') { setSearchOpen(false); toggle.focus(); }
+      if (ev.key === 'Enter') input.blur();
+    });
+  })();
+</script>
+<script>
+  (function () {
+    var T = {
+      es: { title: 'Páginas de más', change: 'Cambiar idioma' },
+      en: { title: 'Extra Pages', change: 'Change language' },
+      fr: { title: 'Pages en plus', change: 'Changer de langue' },
+      pt: { title: 'Páginas extras', change: 'Mudar idioma' }
+    };
+    var box = document.getElementById('lang');
+    var cur = document.getElementById('lang-cur');
+    var code = document.getElementById('lang-code');
+    var opts = document.querySelectorAll('.lang-opt');
+    var typed = document.getElementById('typed');
+
+    function setOpen(open) {
+      box.classList.toggle('open', open);
+      cur.setAttribute('aria-expanded', String(open));
+    }
+    function setLang(l) {
+      document.documentElement.lang = l;
+      document.title = T[l].title;
+      document.querySelectorAll('[data-en]:not(#typed)').forEach(function (el) {
+        if (el.dataset.es === undefined) el.dataset.es = el.textContent;
+        el.textContent = el.dataset[l] || el.dataset.es;
+      });
+      document.querySelectorAll('[data-en-aria]').forEach(function (el) {
+        if (el.dataset.esAria === undefined) el.dataset.esAria = el.getAttribute('aria-label');
+        el.setAttribute('aria-label', l === 'es' ? el.dataset.esAria : el.dataset[l + 'Aria']);
+      });
+      document.querySelectorAll('[data-en-ph]').forEach(function (el) {
+        if (el.dataset.esPh === undefined) el.dataset.esPh = el.getAttribute('placeholder');
+        el.setAttribute('placeholder', l === 'es' ? el.dataset.esPh : el.dataset[l + 'Ph']);
+      });
+      window.typeTitle(typed.dataset[l]);
+      code.textContent = l.toUpperCase();
+      opts.forEach(function (o) { o.hidden = o.dataset.lang === l; });
+      cur.setAttribute('aria-label', T[l].change);
+    }
+
+    cur.addEventListener('click', function () { setOpen(!box.classList.contains('open')); });
+    opts.forEach(function (o) {
+      o.addEventListener('click', function () {
+        setLang(o.dataset.lang);
+        setOpen(false);
+        cur.focus();
+      });
+    });
+    document.addEventListener('click', function (ev) { if (!box.contains(ev.target)) setOpen(false); });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && box.classList.contains('open')) { setOpen(false); cur.focus(); }
+    });
+  })();
+</script>
+</body>
+</html>
